@@ -40,21 +40,22 @@ Each flow's time with Speedrun, from [`../results`](../results), written again o
 run (where Speedrun's last runs are too); this README takes them when Speedrun ships a version.
 
 <!-- results:compose -->
-- Android: Speedrun v0.4.14 on 2026-11-12, on Apple M1 Pro (16 GB) with the Api35 emulator (Android 15).
+- Android: Speedrun v0.4.15 on 2026-11-27, on Apple M1 Pro (16 GB) with the Api35 emulator (Android 15).
 
 | Flow | Android |
 |---|---:|
-| Agent tabs | 2.6 s |
-| Authorize | 1.4 s |
+| Agent tabs | 2.7 s |
+| Authorize | 1.3 s |
 | Consent | 4.7 s |
-| Form | 4.6 s |
-| Notes | 1.5 s |
-| Notifications | 0.9 s |
-| Sheet rows | 3.6 s |
-| Skill back | 1.8 s |
-| Tabs | 3.7 s |
+| Form | 4.9 s |
+| Notes | 1.9 s |
+| Notifications | 1.1 s |
+| Player | 6.0 s |
+| Sheet rows | 3.8 s |
+| Skill back | 1.7 s |
+| Tabs | 3.8 s |
 | Tasks | 1.5 s |
-| **All flows** | **26.3 s** |
+| **All flows** | **33.3 s** |
 <!-- /results:compose -->
 
 ## What Compose's tree looks like to a flow
