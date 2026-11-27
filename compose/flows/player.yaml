@@ -1,0 +1,22 @@
+appId: dev.speedrun.composebench
+name: Player
+---
+# A card a slow swipe sends away, its bars drawn in 400 ms a frame while it is dragged, as a
+# software-rendered emulator on a slow CI machine drew: a swipe whose moves came by the dozen
+# each frame was read backward at the lift now and then (about one swipe in three), and the
+# card came back.
+- launchApp
+- tapOn: Player
+- tapOn: Slow frames
+- tapOn: Play
+- assertVisible:
+    id: now-playing
+- swipe:
+    start: 85%, 40%
+    end: 10%, 40%
+    duration: 2500
+- assertNotVisible:
+    id: now-playing
+- tapOn: Fast frames
+- tapOn: Close player
+- assertVisible: Compose Bench

@@ -77,6 +77,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.core.animate
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -130,6 +142,7 @@ fun App() {
                 screen == "form" -> Form(onClose = { screen = "home" })
                 screen == "tasks" -> Tasks(onClose = { screen = "home" })
                 screen == "notes" -> Notes(onClose = { screen = "home" })
+                screen == "player" -> Player(onClose = { screen = "home" })
                 else -> Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Compose Bench", fontSize = 22.sp)
                     Button(onClick = { panel = Panel.OpenAtOnce }, Modifier.testTag("open-panel")) { Text("Agent panel") }
@@ -140,6 +153,7 @@ fun App() {
                     Button(onClick = { screen = "form" }, Modifier.testTag("open-form")) { Text("Form") }
                     Button(onClick = { screen = "tasks" }, Modifier.testTag("open-tasks")) { Text("Tasks") }
                     Button(onClick = { screen = "notes" }, Modifier.testTag("open-notes")) { Text("Notes") }
+                    Button(onClick = { screen = "player" }, Modifier.testTag("open-player")) { Text("Player") }
                     // Send: a press that shows nothing (no ripple, no state drawn) and acts 2 s later,
                     // as a request sent: a second tap sends it twice. Beside the consent's rows, so
                     // the last text still shows on a short screen (Api35's: 2340 px at 440 dpi).
@@ -491,5 +505,67 @@ private fun Notes(onClose: () -> Unit) {
             drawCircle(Color(0xFF6750A4), radius = size.minDimension / 2 * pulse)
         })
         Button(onClick = onClose, Modifier.testTag("close-notes")) { Text("Close notes") }
+    }
+}
+
+// A card over the screen that a swipe sideways sends away, as Compose's swipeable components
+// decide (AnchoredDraggable, SwipeToDismissBox): a release faster than 125 dp/s goes the way
+// the finger was moving, else past half the screen's width it goes, short of that it comes
+// back. Its bars move forever, on the frame clock (animations off does not stop them, as a
+// level meter fed by the audio is not). Slow frames draws each of their frames in 400 ms while
+// the card is dragged, as a software-rendered emulator on a slow CI machine did: a swipe whose
+// MOVEs came by the dozen each frame was read backward at the lift (draggable measures the
+// finger from what it drags, which moves once a frame), and the card came back, however far it
+// went. The release's velocity shows below the buttons.
+private const val PLAYER_SLOW_FRAME_MS = 400L
+
+@Composable
+private fun Player(onClose: () -> Unit) {
+    var playing by remember { mutableStateOf(false) }
+    var slow by remember { mutableStateOf(false) }
+    var released by remember { mutableStateOf("Not swiped") }
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Queue", fontSize = 20.sp)
+        Button(onClick = { playing = true }, Modifier.testTag("play")) { Text("Play") }
+        Button(onClick = { slow = !slow }, Modifier.testTag("slow-frames")) { Text(if (slow) "Fast frames" else "Slow frames") }
+        Text(released, Modifier.testTag("released"))
+        Button(onClick = onClose, Modifier.testTag("close-player")) { Text("Close player") }
+    }
+    if (!playing) return
+    val fast = with(LocalDensity.current) { 125.dp.toPx() }
+    var width by remember { mutableFloatStateOf(1f) }
+    var dx by remember { mutableFloatStateOf(0f) }
+    var dragging by remember { mutableStateOf(false) }
+    val drag = rememberDraggableState { delta -> dx = (dx + delta).coerceAtMost(0f) }
+    Column(
+        Modifier.fillMaxWidth().height(480.dp).padding(16.dp)
+            .onSizeChanged { width = it.width.toFloat() }
+            .offset { IntOffset(dx.roundToInt(), 0) }
+            .clip(RoundedCornerShape(24.dp)).background(Color(0xFFEADDFF))
+            .testTag("now-playing")
+            .draggable(drag, Orientation.Horizontal, onDragStarted = { dragging = true }, onDragStopped = { v ->
+                dragging = false
+                val away = if (kotlin.math.abs(v) >= fast) v < 0 else dx < -width / 2
+                released = "Released at ${v.roundToInt()} px/s: ${if (away) "away" else "back"}"
+                animate(dx, if (away) -width else 0f) { value, _ -> dx = value }
+                if (away) playing = false
+            })
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text("Now playing", fontSize = 22.sp)
+        var beat by remember { mutableFloatStateOf(0.2f) }
+        LaunchedEffect(Unit) {
+            while (true) withFrameNanos { beat = 0.6f + 0.4f * kotlin.math.sin(it / 1e8f) }
+        }
+        Box(Modifier.fillMaxWidth().height(120.dp).drawBehind {
+            Thread.sleep(if (slow && dragging) PLAYER_SLOW_FRAME_MS else prop("debug.composebench.draw"))
+            for (k in 0 until 5) {
+                val h = size.height * (if (k % 2 == 0) beat else 1.2f - beat)
+                drawRect(Color(0xFF6750A4), topLeft = androidx.compose.ui.geometry.Offset(k * size.width / 5 + 8f, size.height - h),
+                    size = androidx.compose.ui.geometry.Size(size.width / 5 - 16f, h))
+            }
+        })
+        Text("Pause")
     }
 }

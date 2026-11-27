@@ -9,5 +9,11 @@
             </intent-filter>
         </activity>
         <activity android:name=".CloseActivity" android:exported="false" />
+        <activity android:name=".LogsActivity" android:exported="true" android:label="Compose Bench logs">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
