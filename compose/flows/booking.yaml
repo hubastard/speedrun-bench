@@ -1,0 +1,21 @@
+appId: dev.speedrun.composebench
+name: Booking
+---
+# A date picked in Android's own date picker dialog, which closes 1.5 s after OK, as one on a
+# slow CI emulator closed after the tap had settled; then a scroll down the form to its Book
+# button: the read during the dialog gives no app window, and the screen came out as tall as the
+# dialog: the drags started on the summary pinned above the list, and nothing scrolled (#25).
+- launchApp
+- tapOn: Booking
+- tapOn:
+    id: date-field
+- tapOn:
+    id: android:id/button1
+- scrollUntilVisible:
+    element:
+      id: book
+- tapOn:
+    id: book
+- assertVisible: "Booked: Date: 2026-11-27"
+- tapOn: Close booking
+- assertVisible: Compose Bench

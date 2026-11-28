@@ -1,6 +1,10 @@
 package dev.speedrun.composebench
 
+import android.app.DatePickerDialog
+import android.content.DialogInterface
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -82,6 +86,8 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.withFrameNanos
@@ -143,6 +149,7 @@ fun App() {
                 screen == "tasks" -> Tasks(onClose = { screen = "home" })
                 screen == "notes" -> Notes(onClose = { screen = "home" })
                 screen == "player" -> Player(onClose = { screen = "home" })
+                screen == "booking" -> Booking(onClose = { screen = "home" })
                 else -> Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Compose Bench", fontSize = 22.sp)
                     Button(onClick = { panel = Panel.OpenAtOnce }, Modifier.testTag("open-panel")) { Text("Agent panel") }
@@ -153,7 +160,10 @@ fun App() {
                     Button(onClick = { screen = "form" }, Modifier.testTag("open-form")) { Text("Form") }
                     Button(onClick = { screen = "tasks" }, Modifier.testTag("open-tasks")) { Text("Tasks") }
                     Button(onClick = { screen = "notes" }, Modifier.testTag("open-notes")) { Text("Notes") }
-                    Button(onClick = { screen = "player" }, Modifier.testTag("open-player")) { Text("Player") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { screen = "player" }, Modifier.testTag("open-player")) { Text("Player") }
+                        Button(onClick = { screen = "booking" }, Modifier.testTag("open-booking")) { Text("Booking") }
+                    }
                     // Send: a press that shows nothing (no ripple, no state drawn) and acts 2 s later,
                     // as a request sent: a second tap sends it twice. Beside the consent's rows, so
                     // the last text still shows on a short screen (Api35's: 2340 px at 440 dpi).
@@ -567,5 +577,46 @@ private fun Player(onClose: () -> Unit) {
             }
         })
         Text("Pause")
+    }
+}
+
+// A booking: its summary pinned under the header, over a list of guests that scrolls, the date
+// picked in Android's own date picker dialog (a window of its own over the app's, as React
+// Native's date picker opens). The dialog closes BOOKING_CLOSE_MS after OK, as one on a slow
+// CI emulator closed after the tap had settled: the scroll that follows starts on a screen that
+// still shows it, which the read gives without the app's window behind it, and a drag placed
+// on the summary would move nothing (speedrun issue #25).
+private const val BOOKING_CLOSE_MS = 1500L
+
+@Composable
+private fun Booking(onClose: () -> Unit) {
+    val context = LocalContext.current
+    var date by remember { mutableStateOf("Pick a date") }
+    var booked by remember { mutableStateOf("Not booked") }
+    Column(Modifier.fillMaxSize()) {
+        Text("Booking", Modifier.fillMaxWidth().background(Color(0xFFEADDFF)).padding(16.dp), fontSize = 22.sp)
+        Column(Modifier.fillMaxWidth().height(280.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Room 12, two nights")
+            Text(
+                date,
+                Modifier.testTag("date-field").clickable {
+                    val dialog = DatePickerDialog(context, { _, y, m, d -> date = "Date: $y-${m + 1}-$d" }, 2026, 10, 27)
+                    dialog.setOnShowListener {
+                        // OK as the dialog's own (the date set, then closed), closed late.
+                        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                            dialog.onClick(dialog, DialogInterface.BUTTON_POSITIVE)
+                            Handler(Looper.getMainLooper()).postDelayed({ dialog.dismiss() }, BOOKING_CLOSE_MS)
+                        }
+                    }
+                    dialog.show()
+                }.padding(12.dp),
+            )
+            Text(booked, Modifier.testTag("booked"))
+            Button(onClick = onClose, Modifier.testTag("close-booking")) { Text("Close booking") }
+        }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (k in 1..20) Text("Guest $k", Modifier.padding(vertical = 12.dp))
+            Button(onClick = { booked = "Booked: $date" }, Modifier.testTag("book")) { Text("Book") }
+        }
     }
 }
