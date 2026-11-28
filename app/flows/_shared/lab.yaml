@@ -1,5 +1,5 @@
-# Opens a lab screen from the Lab tab. Env: SCREEN (gestures, drag, selectors, inputs, device,
-# animations).
+# Opens a lab screen from the Lab tab. Env: SCREEN (gestures, drag, selectors, inputs, keyboard,
+# device, animations).
 appId: dev.speedrun.bench
 ---
 - tapOn:

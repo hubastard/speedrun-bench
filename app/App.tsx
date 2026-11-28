@@ -16,7 +16,7 @@ import { Chat, Chats } from './src/screens/Chats';
 import { Device } from './src/screens/Device';
 import { Feed } from './src/screens/Feed';
 import { Drag, Gestures, LongList } from './src/screens/Gestures';
-import { Inputs } from './src/screens/Inputs';
+import { Inputs, KeyboardTaps } from './src/screens/Inputs';
 import { Animations, Lab, NativeLab, Scene } from './src/screens/Lab';
 import { Transitions } from './src/screens/Transitions';
 import { EditProfile, Pin, Profile, Settings } from './src/screens/Profile';
@@ -112,6 +112,7 @@ export default function App() {
                 <Stack.Screen name="LongList" component={LongList} />
                 <Stack.Screen name="Selectors" component={Selectors} />
                 <Stack.Screen name="Inputs" component={Inputs} />
+                <Stack.Screen name="KeyboardTaps" component={KeyboardTaps} />
                 <Stack.Screen name="Device" component={Device} options={{ animation: 'slide_from_bottom' }} />
               </>
             )}

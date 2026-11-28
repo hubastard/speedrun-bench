@@ -31,6 +31,10 @@ The lab:
   more" toggle that its own tap moves down, and on Android a Toast.
 - **Inputs and keys**: Enter, Backspace, Android's back button, erasing, copy and paste, random
   text, a draft that survives `stopApp` / `killApp` (not `clearState`).
+- **Keyboard taps**: a field and a button in a `ScrollView` left at React Native's default
+  `keyboardShouldPersistTaps`, which takes a tap as the one that dismisses the keyboard until
+  JavaScript has heard it go ([#26](https://github.com/hubastard/speedrun/issues/26): the tap
+  after `hideKeyboard`, on Android).
 - **Device**: launch arguments, location (`setLocation`, `travel`), permissions
   (`setPermissions`), photos (`addMedia`), orientation, dark mode, airplane mode (Android),
   app lifecycle (`pressKey: Home`, `stopApp`, `killApp`), screenshots and recordings.

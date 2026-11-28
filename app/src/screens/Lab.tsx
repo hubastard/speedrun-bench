@@ -21,6 +21,7 @@ export function Lab() {
       <Row testID="lab-drag" title="Drag and scroll" onPress={() => nav.navigate('Drag')} />
       <Row testID="lab-selectors" title="Selectors" onPress={() => nav.navigate('Selectors')} />
       <Row testID="lab-inputs" title="Inputs and keys" onPress={() => nav.navigate('Inputs')} />
+      <Row testID="lab-keyboard" title="Keyboard taps" onPress={() => nav.navigate('KeyboardTaps')} />
       <Row testID="lab-device" title="Device" onPress={() => nav.navigate('Device')} />
       {/* The popups an order brings, without the order. */}
       <Row testID="lab-popups-first" title="First order popups" onPress={() => { setState({ orders: 1 }); orderClosed(); }} />

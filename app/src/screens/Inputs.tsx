@@ -4,10 +4,10 @@
 // button.
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useEffect, useState } from 'react';
-import { BackHandler, Keyboard, Switch, Text, View } from 'react-native';
+import { BackHandler, Keyboard, ScrollView, Switch, Text, View } from 'react-native';
 
 import { setState, useStore } from '../store';
-import { Field, Gap, s, Screen, useColors } from '../ui';
+import { Button, Field, Gap, s, Screen, useColors } from '../ui';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -94,6 +94,31 @@ export function Inputs() {
         <Switch testID="catch-back" value={catchBack} onValueChange={setCatchBack} />
       </View>
       <Text testID="back-presses" style={[s.body, { color: c.text }]}>{`Back presses: ${backs}`}</Text>
+    </Screen>
+  );
+}
+
+// Typing, then a tap, in a ScrollView left at React Native's default keyboardShouldPersistTaps
+// ('never'): while a TextInput has the focus and JavaScript has not heard the keyboard go, the
+// ScrollView takes a tap as the one that dismisses the keyboard, and the button under it gets
+// nothing (speedrun issue #26: the tap right after hideKeyboard on a slow emulator). The
+// amount is formatted as the field loses the focus, as a money field does.
+export function KeyboardTaps() {
+  const c = useColors();
+  const [amount, setAmount] = useState('');
+  const [guests, setGuests] = useState(0);
+  const format = () => {
+    const n = Number(amount.replace(/,/g, ''));
+    if (amount && !isNaN(n)) setAmount(n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+  };
+  return (
+    <Screen title="Keyboard taps" scroll={false}>
+      <ScrollView keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16 }}>
+        <Field testID="amount-input" label="Amount" value={amount} onChangeText={setAmount} onBlur={format} />
+        <Button testID="add-guest" title="Add a guest" onPress={() => setGuests((n) => n + 1)} />
+        <Gap />
+        <Text testID="guests" style={[s.body, { color: c.text }]}>{`Guests: ${guests}`}</Text>
+      </ScrollView>
     </Screen>
   );
 }
