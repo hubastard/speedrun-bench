@@ -2,6 +2,7 @@ package expo.modules.nativelab
 
 import android.content.Context
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.slideInHorizontally
@@ -45,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -173,6 +175,12 @@ private fun Lab() {
         }
         Box(Modifier.width(240.dp).height(28.dp)) {
           Text("Picked: $picked", Modifier.testTag("native-picked"))
+        }
+        // An Android view inside Compose, as react-native-pager-view 9 hosts each page: while
+        // an accessibility service is enabled, Compose reports its holder not visible to the
+        // user, to keep TalkBack's focus off it (speedrun issue #34). The text in it is.
+        Box(Modifier.width(240.dp).height(28.dp)) {
+          AndroidView(factory = { TextView(it).apply { text = "Inside an Android view" } })
         }
         // Tagged holders are nodes of their own, their children listed under them: a cached
         // holder keeps the children it had.

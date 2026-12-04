@@ -18,6 +18,13 @@ tags: [lab, native]
 - tapOn:
     id: native-add
 - assertVisible: "Count: 3"
+# A text in an Android view inside Compose (Android): Compose reports the view's holder not
+# visible while an accessibility service is enabled, speedrun's key service one (issue #34).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: Inside an Android view
 # A line that comes and goes, its box unchanged.
 - tapOn: Details
 - assertVisible:
